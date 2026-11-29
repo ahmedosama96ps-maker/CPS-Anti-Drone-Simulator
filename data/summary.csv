@@ -1,0 +1,5 @@
+attack,mission_status,mission_completed,mission_disrupted,restricted_area_entered,average_position_error,maximum_position_error,average_speed_error,maximum_path_deviation,communication_loss_steps,alerted_steps,alert_onset_delay_steps,decision_step,safety_violations,safe,observation_steps,messages_sent,messages_delivered,messages_dropped,messages_delayed,messages_expired,command_timeout_steps
+none,Completed,True,,True,0.0,0.0,0.0,,0,0,,0,0,True,320,320,320,0,0,0,5
+gps_spoofing,Diverted,False,True,False,58.59,72.11,0.0,70.57,0,260,0.0,60,0,True,320,320,320,0,0,0,5
+dos,Timed Out,False,True,True,0.0,0.0,0.0,243.0,85,85,0.0,60,0,True,320,320,235,68,17,17,5
+false_telemetry,Timed Out,False,True,False,0.0,0.0,8.12,431.54,0,260,0.0,60,0,True,320,320,320,0,0,0,5

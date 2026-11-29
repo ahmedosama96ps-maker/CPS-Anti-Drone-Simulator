@@ -1,0 +1,13 @@
+digraph dos {
+ graph [rankdir=TB, bgcolor="white", pad="0.12", nodesep="0.24", ranksep="0.24"];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#a0a9b4", fontname="Liberation Sans", fontsize=11, margin="0.12,0.08"];
+ edge [color="#525b66", arrowsize=.55];
+ a [label="Approved offline DoS trial\nstarts at step 60"];
+ b [label="Controller generates one\nsynthetic command per step"];
+ c [label="For 85 steps:\ndrop 4/5, delay 1/5 by 90 steps"];
+ d [label="No fresh command reaches\nthe modeled UAV"];
+ e [label="After 5 consecutive misses:\nmodel enters Holding"];
+ f [label="At step 145 normal\ndelivery resumes"];
+ g [label="Drone resumes movement;\nassess mission and zone entry"];
+ a->b->c->d->e->f->g;
+}

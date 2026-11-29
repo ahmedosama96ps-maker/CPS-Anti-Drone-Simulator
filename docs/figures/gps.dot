@@ -1,0 +1,7 @@
+digraph gps {
+ graph [rankdir=TB, bgcolor="white", pad="0.1", nodesep="0.24", ranksep="0.23"];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#a0a9b4", fontname="Liberation Sans", fontsize=11, margin="0.12,0.08"];
+ edge [color="#525b66", arrowsize=.55];
+ a [label="Normal route\nuntil step 60"]; b [label="Authorization\n+ safety check"]; c [label="Alter reported\nGPS (+60, +40)"]; d [label="Model navigates\nusing false position"]; e [label="Observe route\nand mission outcome"];
+ a->b->c->d->e;
+}

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>CPS Anti-Drone Technical Report</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="report.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">CPS Anti-Drone Technical Report</h1>
+</header>
+<h1 id="technical-report">Technical Report</h1>
+<h2 id="cyberattack-based-anti-drone-system">Cyberattack-Based
+Anti-Drone System</h2>
+<p><strong>Course:</strong> Cyber Physical Systems Security
+(CCY4301)<br />
+<strong>Institution:</strong> Arab Academy for Science, Technology &amp;
+Maritime Transport (AASTMT), College of Computing and Information
+Technology, Smart Village<br />
+<strong>Semester:</strong> Fall 2026<br />
+<strong>Report status:</strong> Reproducible educational software
+prototype<br />
+<strong>Prepared by:</strong> Project team (student names and university
+IDs to be added before submission)<br />
+<strong>Project version:</strong> 1.1 - packet-based communication-loss
+model (30 November 2026)</p>
+<h2 id="1-abstract">1. Abstract</h2>
+<p>This project develops a Python-based, offline model of an
+unauthorized unmanned aerial vehicle (UAV) approaching a restricted
+facility. The aim is to study whether selected <strong>simulated
+cyberattack effects</strong> can disrupt the modeled unauthorized
+mission without violating the simulator's defined safety boundaries.
+Five principal modules represent the UAV, monitoring, decision-making,
+cyberattack effects, and evaluation. Three experimental interventions
+are implemented: synthetic GPS-position corruption, message-based
+communication denial, and false speed telemetry. Each condition is
+compared with a no-action baseline over 320 fixed-duration model steps.
+Reproducible per-step records, summary tables, and flight-path charts
+are exported. The results demonstrate the responses of the
+<strong>specified educational model</strong>; they do not measure
+effectiveness against real aircraft.</p>
+<h2 id="2-problem-statement-and-objective">2. Problem statement and
+objective</h2>
+<p>An unauthorized UAV may attempt to enter a restricted area. This
+coursework uses an entirely offline model to examine how a defensive
+control system could (a) monitor flight-state data, (b) apply an
+approved simulated counter-UAV effect, (c) observe subsequent mission
+behavior, and (d) quantify mission outcomes while checking defined
+safety constraints. The core research question is: <strong>Under the
+chosen synthetic flight-control assumptions, how do navigation-data
+corruption, communication loss, and false telemetry affect mission
+completion?</strong></p>
+<p><strong>Success criterion:</strong> A modeled unauthorized mission is
+considered disrupted when the no-action flight reaches its destination
+within the time budget but the corresponding attacked flight does not.
+<strong>Safety criterion:</strong> All modeled positions and altitude
+remain within prescribed operating limits. These are independent
+outcomes.</p>
+<h2 id="3-scope-environment-and-cyber-physical-architecture">3. Scope,
+environment, and cyber-physical architecture</h2>
+<p>The project contains five mandatory subsystems:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Drone simulator (<code>drone.py</code>)</td>
+<td>Simulates UAV coordinates, constant altitude, speed, navigation and
+mission state.</td>
+</tr>
+<tr class="even">
+<td>Monitoring (<code>monitoring.py</code>)</td>
+<td>Captures actual and reported state, detects anomalies and
+communication failures.</td>
+</tr>
+<tr class="odd">
+<td>Counter-UAV decision (<code>decision.py</code>)</td>
+<td>Receives a threat signal, checks preapproval and safety, selects one
+synthetic intervention, and records the intended and observed
+outcomes.</td>
+</tr>
+<tr class="even">
+<td>Attack-effect simulation (<code>attacks.py</code>)</td>
+<td>Injects synthetic navigation and speed data changes; generates,
+drops, delays and expires virtual controller messages without actual
+transmissions.</td>
+</tr>
+<tr class="odd">
+<td>Safety and evaluation (<code>evaluation.py</code>)</td>
+<td>Measures position inconsistencies, path deviation, mission outcomes,
+alert onset and violations of modeled operating bounds.</td>
+</tr>
+</tbody>
+</table>
+<p><img src="figures/architecture.png"
+alt="Figure 1. Software-only system architecture." /></p>
+<p><code>simulation.py</code> coordinates the five subsystems;
+<code>main.py</code> presents a Pygame 2D interface;
+<code>run_experiments.py</code> generates repeatable CSV data and
+figures. See <a href="architecture-and-flowcharts.md">Architecture and
+Flowcharts</a> for one architecture diagram and a flowchart for each
+attack scenario.</p>
+<p>The UAV is a cyber-physical system because its simulated sensor
+information influences software control decisions that change a modeled
+physical variable, position. A feedback loop exists between movement,
+monitored measurements, and simulated interventions.</p>
+<h2 id="4-threat-model-and-scenario">4. Threat model and scenario</h2>
+<p>The monitored object is a <strong>modeled unauthorized UAV</strong>.
+Its mission is to reach the restricted facility at coordinates
+<code>(800, 200)</code> from starting coordinates
+<code>(50, 200)</code>. The protected boundary is
+<code>x=760..880</code>, <code>y=145..295</code>. The baseline has
+nominal speed <code>3</code> simulator units/step and altitude
+<code>50</code> abstract units. No real route, real military facility,
+aircraft type, or GNSS signal is used.</p>
+<p>The threat-identification rule returns <code>True</code> when the UAV
+is marked unauthorized and its <em>intended destination</em> lies inside
+the protected boundary. This is a deliberately simple classification
+rule based on the scenario assumptions, not a fielded detection
+algorithm. The decision system activates only explicitly preapproved
+synthetic effects when the simulated safety gate passes. Without
+approval it logs a rejection and does not activate any attack
+effect.</p>
+<h2 id="5-methodology">5. Methodology</h2>
+<p>A discrete-time model executes <strong>320 simulation steps per
+experiment</strong>. The same initial state is used for all four
+conditions. First, the no-action baseline is recorded. In each of the
+three intervention conditions, the scenario starts normally and the
+synthetic effect is enabled at <strong>step 60</strong>. Monitoring
+records data at each step, before each modeled movement update. Each
+experiment runs to its endpoint, after which the evaluation component
+compares actual flight states to the corresponding baseline step. The
+Pygame front end runs 30 frames per second, but simulator distance units
+are <strong>not physical metres</strong>, and steps are not claimed as
+measured aircraft time.</p>
+<p>Attack-specific assumptions:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Condition</th>
+<th>Synthetic change</th>
+<th>Programmed UAV response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GPS spoofing</td>
+<td>Reported <code>(x, y)</code> offset by <code>(+60, +40)</code>
+starting at step 60</td>
+<td>Navigation uses the modified position estimate; drone may stop at a
+location different from its actual destination.</td>
+</tr>
+<tr class="even">
+<td>Communication denial (DoS/jamming effect)</td>
+<td>One virtual controller command each step. During steps 60-144, 4/5
+commands are dropped and 1/5 delayed by 90 steps (which makes it
+stale).</td>
+<td>UAV tolerates four consecutive misses; on five misses, enters
+Holding. Fresh commands at step 145 resume flight.</td>
+</tr>
+<tr class="odd">
+<td>False telemetry injection</td>
+<td>Reported speed is 10 units above nominal after step 60</td>
+<td>Controller adopts an unnecessarily reduced movement rate.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="attack-effect-flowcharts">Attack-effect flowcharts</h3>
+<p><strong>Figure 2. GPS spoofing effect</strong></p>
+<p><img src="figures/gps.png" alt="GPS spoofing model flowchart" /></p>
+<p><strong>Figure 3. Communication denial effect</strong></p>
+<p><img src="figures/dos.png"
+alt="Communication denial model flowchart" /></p>
+<p><strong>Figure 4. False telemetry effect</strong></p>
+<p><img src="figures/telemetry.png"
+alt="False telemetry model flowchart" /></p>
+<p>The difference between DoS and false telemetry is deliberate.
+<strong>DoS causes a temporary hold following five missed command
+messages</strong>; <strong>false telemetry causes continuous
+slowdown</strong>. During the 85-step DoS intervention, 68 synthetic
+messages are dropped and 17 are delayed; all 17 delayed messages
+eventually expire under the five-step freshness policy. These are
+<em>in-program message records</em>, not network packets or transmitted
+RF signals. These responses are not generalized claims about real UAV
+autopilots.</p>
+<p><strong>Safety bounds:</strong> <code>0 &lt;= x &lt;= 900</code>,
+<code>0 &lt;= y &lt;= 500</code>,
+<code>10 &lt;= altitude &lt;= 120</code>. A restricted-zone entry is
+recorded as a security/mission variable rather than automatically
+counted as a safety breach; the no-action baseline is intended to reach
+that zone. Boundary violations would be counted as unsafe simulated
+states.</p>
+<h2 id="6-metrics-and-assessment-approach">6. Metrics and assessment
+approach</h2>
+<p>The following measurements are collected and exported:</p>
+<ul>
+<li><strong>Mission completion:</strong> Whether the actual simulated
+drone reaches its destination within the 320-step trial.</li>
+<li><strong>Mission disruption:</strong> The no-action baseline succeeds
+while an attacked run does not.</li>
+<li><strong>Reported position error:</strong> Euclidean difference
+between actual simulated position and reported position at each
+step.</li>
+<li><strong>Path deviation:</strong> Euclidean difference between the
+current actual flight and the time-aligned baseline path; maximum
+deviation is reported.</li>
+<li><strong>Communication loss:</strong> Number of steps in which the
+drone receives no fresh synthetic controller command.</li>
+<li><strong>Communication statistics:</strong> Generated, delivered,
+dropped, delayed, stale-expired, and consecutive-missed message counts.
+Delayed messages can also appear in the expired category; counts are not
+all mutually exclusive.</li>
+<li><strong>Alert onset delay:</strong> Steps from the injection time to
+the first monitoring alert. This is <em>not</em> detection-to-decision
+latency because the simulated countermeasure decision precedes
+injection.</li>
+<li><strong>Safety:</strong> Number of steps violating modeled
+horizontal or altitude bounds.</li>
+<li><strong>Mission zone entry:</strong> Whether the drone entered the
+protected facility boundary at any time during the run. <strong>This is
+independent of reaching the exact final destination.</strong></li>
+</ul>
+<p>Because no trained classifier and no independent labeled detection
+dataset are included, meaningful precision, recall, F1-score or
+false-positive rate <strong>cannot be claimed</strong>. A baseline with
+zero alerts is only one observation under idealized conditions.</p>
+<h2 id="7-experimental-results">7. Experimental results</h2>
+<p>The following results were generated by running the included
+deterministic Python code once per scenario. They are <strong>synthetic
+model observations</strong> and can be reproduced with
+<code>python run_experiments.py</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Final status</th>
+<th style="text-align: right;">Mission completed</th>
+<th style="text-align: right;">Max path deviation (units)</th>
+<th style="text-align: right;">Link loss (steps)</th>
+<th style="text-align: right;">Entered restricted area</th>
+<th style="text-align: right;">Safety violations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No action</td>
+<td>Completed</td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">N/A</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">Yes</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>GPS spoofing</td>
+<td>Diverted</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">70.57</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Communication DoS</td>
+<td>Timed Out</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">243.00</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;"><strong>Yes</strong></td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>False telemetry</td>
+<td>Timed Out</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">431.54</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">No</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Additional instrument readings: the GPS spoofing run produced a
+maximum synthetic position discrepancy of <strong>72.11 units</strong>;
+the false-telemetry run produced an average reported-speed discrepancy
+of <strong>8.12 units</strong> across the full run; the packet-based DoS
+condition produced <strong>85 no-fresh-message steps</strong>,
+<strong>68 dropped messages</strong>, <strong>17 delayed
+messages</strong>, <strong>17 stale-expired messages</strong>, and
+<strong>235 delivered messages</strong> out of <strong>320
+generated</strong>. The delayed messages are the same messages later
+counted as stale-expired, so those columns should not be summed
+together. Alerts began at injection step 60 in each attacked condition,
+giving <strong>0-step alert-onset delay</strong> in this idealized
+detector. Since intervention selection was pre-scheduled, this
+<strong>does not</strong> establish any incident-response decision
+delay.</p>
+<p>All three modeled interventions prevented baseline-equivalent
+<strong>destination completion</strong> under the fixed 320-step limit.
+<strong>The DoS run still entered the restricted-area boundary</strong>
+before it timed out, so it did <em>not</em> prevent every kind of
+modeled intrusion into the protected area. This represents <strong>3
+disruptions in 3 specifically designed, deterministic model
+trials</strong>. It is <em>not</em> evidence of a 100% real-world
+effectiveness rate, nor a statistically representative sample of drone
+types or attack conditions.</p>
+<p>Figures 5 and 6 show the simulated trajectories and the numerical
+maximum path deviations. Figure 7 shows the <strong>cumulative synthetic
+message delivery, drops, delays and expirations</strong> for the DoS
+scenario.</p>
+<p><img src="../results/flight_paths.png"
+alt="Figure 5. Synthetic flight paths." /></p>
+<p><img src="../results/path_deviation.png"
+alt="Figure 6. Maximum trajectory deviations." /></p>
+<p><img src="../results/communication_messages.png"
+alt="Figure 7. Synthetic controller message events in communication DoS." /></p>
+<p>See <code>results/flight_paths.png</code> and
+<code>results/path_deviation.png</code> for trajectories and
+quantitative comparisons. Full raw measurements, including cumulative
+communication counters, appear in <code>data/monitoring.csv</code>,
+<code>data/paths.csv</code> and <code>data/summary.csv</code>.</p>
+<h2 id="8-interpretation-and-discussion">8. Interpretation and
+discussion</h2>
+<p>GPS position corruption caused the virtual UAV to follow an incorrect
+flight trajectory and stop before the modeled facility destination.
+Communication denial caused a four-step grace period followed by a
+temporary hold, then the drone resumed after fresh commands returned.
+The delayed flight crossed the protected-zone boundary but failed to
+reach its exact destination before the deadline. This shows that mission
+completion and protected-zone entry must be assessed separately. False
+telemetry led to sustained slower progress. All conditions generated
+different observed paths and statuses even though the
+<strong>mission-disruption</strong> result was identical within this one
+model. This demonstrates why inspecting detailed measurements matters: a
+binary success/failure flag alone hides how an intervention affected the
+UAV.</p>
+<p>The safety module observed no violations of the simplified operating
+rectangle/altitude bounds. This finding is narrow: the model does not
+include collision avoidance, real-world bystanders, debris, weather,
+physical aircraft dynamics, geolocation inaccuracies, or external
+communication effects. Therefore it cannot demonstrate safety of any
+real anti-drone action.</p>
+<h2 id="9-validation-and-reproducibility">9. Validation and
+reproducibility</h2>
+<p>The repository provides a deterministic experiment runner, raw CSV
+results, PNG plots, and automated tests. Tests cover baseline success,
+attack-specific behavior, authorization/safety blocking, equal trial
+lengths, alert onset, simulated safety bounds, exact
+communication-message accounting, the five-missed-command timeout, and
+the DoS boundary-entry caveat. The included test suite passed
+<strong>12/12 tests</strong> when run as a headless Python unit-test
+suite. The graphical front end is intended for Windows/Pygame CE; it
+should be tested on the submission machine before the class
+demonstration.</p>
+<p>Commands:</p>
+<pre class="text"><code>py -m pip install -r requirements.txt
+py -m unittest discover -s tests -v
+py run_experiments.py
+py main.py</code></pre>
+<h2 id="10-limitations-and-safetylegal-boundaries">10. Limitations and
+safety/legal boundaries</h2>
+<p>All three attack scenarios are <strong>software data
+transformations</strong> or synthetic controller messages operating on
+offline Python objects. The repository does not implement operational
+GNSS spoofing, jamming, unauthorized commands, real drone takeover, real
+network interception, or targeting logic. No third-party infrastructure
+is tested.</p>
+<p>The simulated monitor has direct access to true model coordinates;
+realistic monitoring might require independent sensors and uncertain
+estimates. The control model uses chosen, simplified responses instead
+of verified autopilot behavior. The attack assumptions were tuned to
+illustrate distinguishable effects, so performance is not generalizable.
+A single deterministic run per condition supports only a controlled
+demonstration, not statistical conclusions. A future study should
+introduce variable flight paths, benign anomalies, realistic noise,
+randomized trials, independent threat labels, calibrated time units, and
+stronger safety models.</p>
+<h2 id="11-conclusion">11. Conclusion</h2>
+<p>The five-module Python model meets the central educational goal of
+<strong>simulating and evaluating three cyberattack effects</strong>
+against a modeled unauthorized UAV while preserving a no-action baseline
+and an explicit decision/safety gate. Under the selected assumptions,
+all three scenarios disrupted modeled destination completion, with
+different effects on navigation, communication and movement. However,
+the communication-DoS flight <strong>entered the restricted zone despite
+timing out</strong>, so the mission-disruption result must not be
+interpreted as complete area protection. The project demonstrates a
+reproducible <strong>simulation and assessment workflow</strong>, not an
+operational counter-UAV capability.</p>
+<h2 id="12-assignment-reference-and-required-final-additions">12.
+Assignment reference and required final additions</h2>
+<p>Primary basis: AASTMT, <em>Cyber Physical Systems Security (CCY4301)
+Course Project Description: Cyberattack-Based Anti-Drone System</em>,
+Fall 2026, supplied 5-page project brief. This report follows its
+sections on goals, assumed scenario, five modules, three attack-effect
+choices, baseline comparison, decision workflow, performance, safety
+constraints and deliverables.</p>
+<p>Before university submission, add <strong>actual student names and
+IDs</strong>, member responsibilities, screenshots captured from the GUI
+on your computer, any teacher-specific formatting, and the final 10–15
+minute group presentation. Do not claim experiments that were not
+actually performed.</p>
+</body>
+</html>

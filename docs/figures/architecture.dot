@@ -1,0 +1,15 @@
+digraph architecture {
+ graph [rankdir=TB, bgcolor="white", pad="0.15", nodesep="0.24", ranksep="0.36", fontname="Liberation Sans"];
+ node [shape=box, style="rounded,filled", fillcolor="#f4f6f9", color="#a0a9b4", fontname="Liberation Sans", fontsize=11, margin="0.16,0.09"];
+ edge [color="#525b66", arrowsize=.65];
+ scenario [label="Unauthorized UAV mission\n(simulated)"];
+ drone [label="UAV simulator\ndrone.py"];
+ monitor [label="Monitoring\nmonitoring.py"];
+ decision [label="Decision + policy\ndecision.py"];
+ attack [label="Synthetic attack effect\nattacks.py"];
+ eval [label="Safety + evaluation\nevaluation.py"];
+ results [label="CSV + plots + 2D GUI\nrun_experiments.py / main.py"];
+ scenario -> drone -> monitor -> decision -> attack;
+    attack -> drone [constraint=false, style=dashed];
+ monitor -> eval; decision -> eval; drone -> eval; eval -> results;
+}
