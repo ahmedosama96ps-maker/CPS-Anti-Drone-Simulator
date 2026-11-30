@@ -3,10 +3,8 @@
 ## Cyberattack-Based Anti-Drone System
 
 **Course:** Cyber Physical Systems Security (CCY4301)  
-**Institution:** Arab Academy for Science, Technology & Maritime Transport (AASTMT), College of Computing and Information Technology, Smart Village  
-**Semester:** Fall 2026  
 **Report status:** Reproducible educational software prototype  
-**Prepared by:** Project team (student names and university IDs to be added before submission)  
+**Presented by:** Ahmed Osama  
 **Project version:** 1.1 - packet-based communication-loss model (30 November 2026)
 
 ## 1. Abstract
@@ -145,6 +143,6 @@ The five-module Python model meets the central educational goal of **simulating 
 
 ## 12. Assignment reference and required final additions
 
-Primary basis: AASTMT, *Cyber Physical Systems Security (CCY4301) Course Project Description: Cyberattack-Based Anti-Drone System*, Fall 2026, supplied 5-page project brief. This report follows its sections on goals, assumed scenario, five modules, three attack-effect choices, baseline comparison, decision workflow, performance, safety constraints and deliverables.
+Primary basis: the supplied five-page *Cyber Physical Systems Security (CCY4301) Course Project Description: Cyberattack-Based Anti-Drone System*. This report follows its sections on goals, assumed scenario, five modules, three attack-effect choices, baseline comparison, decision workflow, performance, safety constraints and deliverables.
 
-Before university submission, add **actual student names and IDs**, member responsibilities, screenshots captured from the GUI on your computer, any teacher-specific formatting, and the final 10–15 minute group presentation. Do not claim experiments that were not actually performed.
+Before final submission, add member responsibilities, screenshots captured from the GUI on your computer, any teacher-specific formatting, and the final 10–15 minute group presentation. Do not claim experiments that were not actually performed.
